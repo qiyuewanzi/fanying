@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>积木反应测试</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+            color: #ffcc00;
+        }
+        
+        .description {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            color: #e0e0e0;
+            line-height: 1.6;
+        }
+        
+        .game-area {
+            position: relative;
+            width: 100%;
+            height: 400px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            margin: 20px 0;
+            overflow: hidden;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        #start-btn, #retry-btn {
+            background: linear-gradient(to right, #ff416c, #ff4b2b);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            margin: 20px 0;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        #start-btn:hover, #retry-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+        }
+        
+        #start-btn:active, #retry-btn:active {
+            transform: translateY(1px);
+        }
+        
+        #countdown {
+            font-size: 6rem;
+            font-weight: bold;
+            color: #ffcc00;
+            text-shadow: 0 0 20px rgba(255, 204, 0, 0.7);
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            display: none;
+        }
+        
+        .block {
+            position: absolute;
+            width: 70px;
+            height: 70px;
+            border-radius: 10px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+            display: none;
+            transition: transform 0.1s;
+        }
+        
+        .block:hover {
+            transform: scale(1.05);
+        }
+        
+        .block:active {
+            transform: scale(0.95);
+        }
+        
+        .red-block {
+            background: linear-gradient(135deg, #ff416c, #ff4b2b);
+        }
+        
+        .yellow-block {
+            background: linear-gradient(135deg, #ffcc00, #ff9500);
+        }
+        
+        .green-block {
+            background: linear-gradient(135deg, #4cd964, #5ac8fa);
+        }
+        
+        .result {
+            font-size: 1.8rem;
+            margin: 20px 0;
+            color: #4cd964;
+            display: none;
+        }
+        
+        .records {
+            width: 100%;
+            margin-top: 30px;
+            text-align: left;
+        }
+        
+        .records h2 {
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+            color: #ffcc00;
+            text-align: center;
+        }
+        
+        #records-list {
+            list-style-type: none;
+            max-height: 300px;
+            overflow-y: auto;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+        }
+        
+        #records-list li {
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 8px;
+            font-size: 1.1rem;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        #records-list li:nth-child(odd) {
+            background: rgba(255, 255, 255, 0.25);
+        }
+        
+        .record-time {
+            font-weight: bold;
+            color: #4cd964;
+        }
+        
+        .instructions {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+        
+        .instructions h3 {
+            color: #ffcc00;
+            margin-bottom: 10px;
+        }
+        
+        .instructions ul {
+            list-style-position: inside;
+            text-align: left;
+        }
+        
+        .instructions li {
+            margin-bottom: 8px;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        
+        .stat-box {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            min-width: 150px;
+            margin: 10px;
+        }
+        
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #ffcc00;
+            margin-top: 5px;
+        }
+        
+        .color-legend {
+            display: flex;
+            justify-content: center;
+            margin: 15px 0;
+            gap: 20px;
+        }
+        
+        .color-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .color-box {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+        }
+        
+        .red-box {
+            background: linear-gradient(135deg, #ff416c, #ff4b2b);
+        }
+        
+        .yellow-box {
+            background: linear-gradient(135deg, #ffcc00, #ff9500);
+        }
+        
+        .green-box {
+            background: linear-gradient(135deg, #4cd964, #5ac8fa);
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 15px;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .game-area {
+                height: 300px;
+            }
+            
+            #countdown {
+                font-size: 4rem;
+            }
+            
+            .block {
+                width: 60px;
+                height: 60px;
+            }
+            
+            .stats {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>积木反应测试</h1>
+        <p class="description">测试你的反应速度！点击开始后，在倒计时结束后点击出现的<strong>红色积木</strong></p>
+        
+        <div class="color-legend">
+            <div class="color-item">
+                <div class="color-box red-box"></div>
+                <span>红色积木 - 点击这个计算时间</span>
+            </div>
+            <div class="color-item">
+                <div class="color-box yellow-box"></div>
+                <span>黄色积木 - 干扰项</span>
+            </div>
+            <div class="color-item">
+                <div class="color-box green-box"></div>
+                <span>绿色积木 - 干扰项</span>
+            </div>
+        </div>
+        
+        <div class="game-area" id="game-area">
+            <button id="start-btn">开始测试</button>
+            <div id="countdown">3</div>
+            <!-- 积木将通过JavaScript动态生成 -->
+        </div>
+        
+        <div class="result" id="result"></div>
+        <button id="retry-btn" style="display: none;">再试一次</button>
+        
+        <div class="stats">
+            <div class="stat-box">
+                <div>测试次数</div>
+                <div class="stat-value" id="test-count">0</div>
+            </div>
+            <div class="stat-box">
+                <div>最快反应</div>
+                <div class="stat-value" id="best-time">-</div>
+            </div>
+            <div class="stat-box">
+                <div>平均反应</div>
+                <div class="stat-value" id="average-time">-</div>
+            </div>
+        </div>
+        
+        <div class="records">
+            <h2>成绩记录</h2>
+            <ul id="records-list"></ul>
+        </div>
+        
+        <div class="instructions">
+            <h3>测试说明：</h3>
+            <ul>
+                <li>点击"开始测试"按钮，进入3秒倒计时</li>
+                <li>倒计时结束后，三种颜色的积木会随机出现在屏幕上</li>
+                <li>尽快点击<strong>红色积木</strong>，系统会记录你的反应时间</li>
+                <li>点击黄色或绿色积木不会记录时间，测试会继续</li>
+                <li>反应时间越短，说明你的反应能力越强</li>
+                <li>成绩记录会保存你最近15次的测试结果</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const startBtn = document.getElementById('start-btn');
+            const retryBtn = document.getElementById('retry-btn');
+            const countdown = document.getElementById('countdown');
+            const result = document.getElementById('result');
+            const gameArea = document.getElementById('game-area');
+            const recordsList = document.getElementById('records-list');
+            const testCountElement = document.getElementById('test-count');
+            const bestTimeElement = document.getElementById('best-time');
+            const averageTimeElement = document.getElementById('average-time');
+            
+            let startTime;
+            let records = [];
+            const maxRecords = 15;
+            const blockSize = 70;
+            const blockTypes = ['red', 'yellow', 'green'];
+            
+            // 开始测试
+            startBtn.addEventListener('click', startTest);
+            
+            // 再试一次
+            retryBtn.addEventListener('click', startTest);
+            
+            function startTest() {
+                // 重置界面
+                startBtn.style.display = 'none';
+                retryBtn.style.display = 'none';
+                result.style.display = 'none';
+                
+                // 清除所有积木
+                document.querySelectorAll('.block').forEach(block => block.remove());
+                
+                // 显示倒计时
+                countdown.style.display = 'block';
+                
+                let count = 3;
+                countdown.textContent = count;
+                
+                // 倒计时
+                const countdownInterval = setInterval(function() {
+                    count--;
+                    countdown.textContent = count;
+                    
+                    if (count <= 0) {
+                        clearInterval(countdownInterval);
+                        countdown.style.display = 'none';
+                        showBlocks();
+                    }
+                }, 1000);
+            }
+            
+            function showBlocks() {
+                // 获取游戏区域尺寸
+                const gameAreaWidth = gameArea.clientWidth;
+                const gameAreaHeight = gameArea.clientHeight;
+                
+                // 计算安全区域（确保积木完整显示在画面内）
+                const safeAreaX = gameAreaWidth - blockSize;
+                const safeAreaY = gameAreaHeight - blockSize;
+                
+                // 存储已放置积木的位置
+                const placedBlocks = [];
+                
+                // 创建三种颜色的积木
+                blockTypes.forEach(type => {
+                    let attempts = 0;
+                    let position;
+                    let overlapping;
+                    
+                    // 尝试找到一个不重叠的位置
+                    do {
+                        position = {
+                            x: Math.floor(Math.random() * safeAreaX),
+                            y: Math.floor(Math.random() * safeAreaY)
+                        };
+                        
+                        // 检查是否与已放置的积木重叠
+                        overlapping = placedBlocks.some(block => {
+                            return !(position.x + blockSize < block.x || 
+                                    position.x > block.x + blockSize || 
+                                    position.y + blockSize < block.y || 
+                                    position.y > block.y + blockSize);
+                        });
+                        
+                        attempts++;
+                    } while (overlapping && attempts < 100); // 最多尝试100次
+                    
+                    // 创建积木元素
+                    const block = document.createElement('div');
+                    block.className = `block ${type}-block`;
+                    block.style.left = `${position.x}px`;
+                    block.style.top = `${position.y}px`;
+                    block.style.display = 'block';
+                    
+                    // 添加点击事件
+                    block.addEventListener('click', function() {
+                        if (type === 'red') {
+                            // 计算反应时间（秒，保留3位小数）
+                            const reactionTime = ((performance.now() - startTime) / 1000).toFixed(3);
+                            
+                            // 显示结果
+                            result.textContent = `反应时间: ${reactionTime} 秒`;
+                            result.style.display = 'block';
+                            
+                            // 隐藏所有积木
+                            document.querySelectorAll('.block').forEach(b => b.style.display = 'none');
+                            
+                            // 显示再试一次按钮
+                            retryBtn.style.display = 'inline-block';
+                            
+                            // 保存记录
+                            addRecord(reactionTime);
+                        } else {
+                            // 点击了干扰积木，不做任何处理，测试继续
+                        }
+                    });
+                    
+                    gameArea.appendChild(block);
+                    placedBlocks.push(position);
+                });
+                
+                // 记录开始时间
+                startTime = performance.now();
+            }
+            
+            function addRecord(time) {
+                // 添加新记录到数组开头
+                records.unshift({
+                    id: Date.now(),
+                    time: time
+                });
+                
+                // 如果记录超过最大数量，删除最旧的记录
+                if (records.length > maxRecords) {
+                    records.pop();
+                }
+                
+                // 更新记录列表
+                updateRecordsList();
+                
+                // 更新统计数据
+                updateStats();
+            }
+            
+            function updateRecordsList() {
+                // 清空列表
+                recordsList.innerHTML = '';
+                
+                // 添加记录到列表
+                records.forEach((record, index) => {
+                    const li = document.createElement('li');
+                    li.innerHTML = `<span>第 ${index + 1} 次</span><span class="record-time">${record.time} 秒</span>`;
+                    recordsList.appendChild(li);
+                });
+            }
+            
+            function updateStats() {
+                // 更新测试次数
+                testCountElement.textContent = records.length;
+                
+                if (records.length > 0) {
+                    // 计算最快反应时间
+                    const times = records.map(record => parseFloat(record.time));
+                    const bestTime = Math.min(...times).toFixed(3);
+                    bestTimeElement.textContent = `${bestTime} 秒`;
+                    
+                    // 计算平均反应时间
+                    const averageTime = (times.reduce((sum, time) => sum + time, 0) / times.length).toFixed(3);
+                    averageTimeElement.textContent = `${averageTime} 秒`;
+                } else {
+                    bestTimeElement.textContent = '-';
+                    averageTimeElement.textContent = '-';
+                }
+            }
+        });
+    </script>
+</body>
+</html>
